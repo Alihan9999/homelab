@@ -1,0 +1,37 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: longhorn
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://charts.longhorn.io
+    chart: longhorn
+    targetRevision: "1.6.*"
+    helm:
+      values: |
+        defaultSettings:
+          defaultDataPath: /var/lib/longhorn
+          # Backup target — use Backblaze B2 (S3-compatible, $6/TB)
+          # backupTarget: s3://your-bucket@us-west-002/
+          # backupTargetCredentialSecret: backblaze-secret
+          replicaCount: 1          # single node — no replication
+          storageMinimalAvailablePercentage: 15
+        persistence:
+          defaultClassReplicaCount: 1
+        ingress:
+          enabled: true
+          ingressClassName: traefik
+          host: longhorn.homelab.example.com   # replace with your domain
+          tls: true
+          tlsSecret: homelab-tls
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: longhorn-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

@@ -1,0 +1,41 @@
+# Secrets and credentials
+*.env
+.env
+.env.*
+secrets/
+*-secret.yaml
+*-secrets.yaml
+
+# Kubeconfig
+kubeconfig
+*.kubeconfig
+.kube/
+
+# Terraform (if ever added)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/settings.json
+.idea/
+
+# Claude Code
+.claude/
+
+# Go build artifacts
+operator/bin/
+operator/*.test
+operator/cover.out
+
+# Helm dependencies (fetched on deploy)
+charts/*/charts/
+charts/*/Chart.lock
+
+# Generated manifests
+dist/

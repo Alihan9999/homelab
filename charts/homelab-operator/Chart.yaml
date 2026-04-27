@@ -1,0 +1,12 @@
+apiVersion: v2
+name: homelab-operator
+description: Kubernetes operator that monitors homelab services and auto-restarts degraded deployments
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - homelab
+  - operator
+  - kubernetes
+maintainers:
+  - name: YOUR_NAME

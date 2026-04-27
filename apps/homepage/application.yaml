@@ -1,0 +1,76 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: homepage
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://jameswynn.github.io/helm-charts
+    chart: homepage
+    targetRevision: "1.*"
+    helm:
+      values: |
+        ingress:
+          main:
+            enabled: true
+            ingressClassName: traefik
+            hosts:
+              - host: home.homelab.example.com
+                paths:
+                  - path: /
+            tls:
+              - secretName: homelab-tls
+                hosts:
+                  - home.homelab.example.com
+        config:
+          services:
+            - Media:
+                - Jellyfin:
+                    href: https://jellyfin.homelab.example.com
+                    icon: jellyfin
+                    widget:
+                      type: jellyfin
+                      url: http://jellyfin.media.svc.cluster.local:8096
+                      key: "{{HOMEPAGE_VAR_JELLYFIN_KEY}}"
+            - Infrastructure:
+                - ArgoCD:
+                    href: https://argocd.homelab.example.com
+                    icon: argocd
+                - Grafana:
+                    href: https://grafana.homelab.example.com
+                    icon: grafana
+                    widget:
+                      type: grafana
+                      url: http://kube-prometheus-stack-grafana.monitoring.svc.cluster.local
+                      username: admin
+                      password: "{{HOMEPAGE_VAR_GRAFANA_PASSWORD}}"
+                - Longhorn:
+                    href: https://longhorn.homelab.example.com
+                    icon: longhorn
+            - Tools:
+                - Nextcloud:
+                    href: https://nextcloud.homelab.example.com
+                    icon: nextcloud
+                - Vaultwarden:
+                    href: https://vault.homelab.example.com
+                    icon: bitwarden
+                - Pi-hole:
+                    href: https://pihole.homelab.example.com
+                    icon: pi-hole
+                    widget:
+                      type: pihole
+                      url: http://pihole.pihole.svc.cluster.local
+                      key: "{{HOMEPAGE_VAR_PIHOLE_KEY}}"
+        envFrom:
+          - secretRef:
+              name: homepage-secrets
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: homepage
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

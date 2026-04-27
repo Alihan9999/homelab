@@ -1,0 +1,58 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: nextcloud
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://nextcloud.github.io/helm/
+    chart: nextcloud
+    targetRevision: "4.*"
+    helm:
+      values: |
+        nextcloud:
+          host: nextcloud.homelab.example.com
+          username: admin
+          existingSecret:
+            enabled: true
+            secretName: nextcloud-credentials
+            usernameKey: username
+            passwordKey: password
+        ingress:
+          enabled: true
+          className: traefik
+          tls:
+            - secretName: homelab-tls
+              hosts:
+                - nextcloud.homelab.example.com
+        internalDatabase:
+          enabled: false
+        externalDatabase:
+          enabled: true
+          type: postgresql
+          host: postgres-main-rw.databases.svc.cluster.local
+          database: nextcloud
+          existingSecret:
+            secretName: nextcloud-db-credentials
+            usernameKey: username
+            passwordKey: password
+        redis:
+          enabled: false
+        externalCache:
+          enabled: true
+          host: dragonfly.databases.svc.cluster.local
+          port: 6379
+        persistence:
+          enabled: true
+          storageClass: longhorn
+          size: 50Gi
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: nextcloud
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

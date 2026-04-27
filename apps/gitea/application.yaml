@@ -1,0 +1,55 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gitea
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://dl.gitea.com/charts/
+    chart: gitea
+    targetRevision: "10.*"
+    helm:
+      values: |
+        gitea:
+          admin:
+            existingSecret: gitea-admin-credentials
+          config:
+            database:
+              DB_TYPE: postgres
+              HOST: postgres-main-rw.databases.svc.cluster.local
+              NAME: gitea
+              USER: gitea
+            cache:
+              ADAPTER: redis
+              HOST: redis+cluster://dragonfly.databases.svc.cluster.local:6379/0
+            session:
+              PROVIDER: redis
+              PROVIDER_CONFIG: redis+cluster://dragonfly.databases.svc.cluster.local:6379/1
+        ingress:
+          enabled: true
+          className: traefik
+          hosts:
+            - host: git.homelab.example.com
+              paths:
+                - path: /
+          tls:
+            - secretName: homelab-tls
+              hosts:
+                - git.homelab.example.com
+        postgresql:
+          enabled: false
+        redis-cluster:
+          enabled: false
+        persistence:
+          storageClass: longhorn
+          size: 10Gi
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: gitea
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

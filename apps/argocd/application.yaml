@@ -1,0 +1,37 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: argocd
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://argoproj.github.io/argo-helm
+    chart: argo-cd
+    targetRevision: "7.*"
+    helm:
+      values: |
+        server:
+          ingress:
+            enabled: true
+            ingressClassName: traefik
+            hosts:
+              - argocd.homelab.example.com   # replace with your domain
+            tls:
+              - secretName: homelab-tls
+                hosts:
+                  - argocd.homelab.example.com
+            annotations:
+              traefik.ingress.kubernetes.io/router.entrypoints: websecure
+        configs:
+          params:
+            server.insecure: true            # TLS terminated at Traefik
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

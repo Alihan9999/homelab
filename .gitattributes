@@ -1,0 +1,9 @@
+# Enforce LF on Linux-destined files
+* text=auto
+*.sh text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.go text eol=lf
+Dockerfile text eol=lf
+*.tpl text eol=lf
+*.md text eol=lf

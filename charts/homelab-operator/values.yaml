@@ -1,0 +1,36 @@
+image:
+  repository: ghcr.io/YOUR_USERNAME/homelab-operator
+  tag: latest
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+resources:
+  limits:
+    cpu: 100m
+    memory: 128Mi
+  requests:
+    cpu: 50m
+    memory: 64Mi
+
+# Telegram bot settings (create a bot via @BotFather)
+telegram:
+  enabled: false
+  existingSecret: ""      # secret with TELEGRAM_TOKEN and TELEGRAM_CHAT_ID keys
+
+# Reconciliation interval in seconds
+reconcileIntervalSeconds: 60
+
+serviceAccount:
+  create: true
+  name: homelab-operator
+
+rbac:
+  create: true
+
+metrics:
+  enabled: true
+  port: 8080
+  serviceMonitor:
+    enabled: true
+    namespace: monitoring

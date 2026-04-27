@@ -1,0 +1,38 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: vaultwarden
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://guerzon.github.io/vaultwarden
+    chart: vaultwarden
+    targetRevision: "0.23.*"
+    helm:
+      values: |
+        domain: "https://vault.homelab.example.com"
+        signupsAllowed: false       # close after first account created
+        database:
+          type: postgresql
+          existingSecret: vaultwarden-db-credentials
+          existingSecretKey: DATABASE_URL
+        ingress:
+          enabled: true
+          className: traefik
+          hostname: vault.homelab.example.com
+          tls: true
+          tlsSecret: homelab-tls
+        storage:
+          data:
+            storageClass: longhorn
+            size: 1Gi
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: vaultwarden
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

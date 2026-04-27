@@ -1,0 +1,47 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: traefik
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://helm.traefik.io/traefik
+    chart: traefik
+    targetRevision: "26.*"
+    helm:
+      values: |
+        service:
+          type: LoadBalancer
+          spec:
+            externalIPs:
+              - YOUR_SERVER_IP   # replace with your server's static IP
+        ports:
+          web:
+            port: 80
+            redirectTo:
+              port: websecure
+          websecure:
+            port: 443
+            tls:
+              enabled: true
+        providers:
+          kubernetesCRD:
+            enabled: true
+          kubernetesIngress:
+            enabled: true
+        logs:
+          general:
+            level: INFO
+        metrics:
+          prometheus:
+            enabled: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: traefik
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
